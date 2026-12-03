@@ -132,11 +132,11 @@ class AlignmentStreamAnalyzer:
         # NOTE: due to the false-start behaviour, we need to make sure we skip activations for the first few tokens.
         last_text_token_duration = A[15:, -3:].sum()
 
-        # Activations for the final token that last too long are likely hallucinations.
-        long_tail = self.complete and (A[self.completed_at:, -3:].sum(dim=0).max() >= 5) # 200ms
+                # Activations for the final token that last too long are likely hallucinations.
+        long_tail = self.complete and (A[self.completed_at:, -3:].sum(dim=0).max() >= 5)
 
-        # If there are activations in previous tokens after generation has completed, assume this is a repetition error.
-           alignment_repetition = self.complete and A.shape[1] > 5 and (A[self.completed_at:, :-5].max(dim=1).values.sum() > 5)
+        # Prevent empty tensor reduction for short text sequences.
+        alignment_repetition = self.complete and A.shape[1] > 5 and (A[self.completed_at:, :-5].max(dim=1).values.sum() > 5)
         
         # Track generated tokens for repetition detection
         if next_token is not None:
